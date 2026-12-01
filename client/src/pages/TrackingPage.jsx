@@ -1,307 +1,346 @@
-import {
-  useEffect,
-  useState,
-} from "react";
-
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
 
 import {
-  Search,
-  Truck,
-  MapPin,
-  CalendarDays,
-  Package,
+  useSearchParams,
+  Link,
+} from "react-router-dom";
+
+import {
+  RefreshCw,
+  Radio,
+  PackageSearch,
+  ArrowLeft,
+  Clock3,
+  CircleAlert,
 } from "lucide-react";
 
 import PageHeader from "../components/common/PageHeader";
-import StatusBadge from "../components/common/StatusBadge";
 import LoadingState from "../components/common/LoadingState";
 import ErrorState from "../components/common/ErrorState";
 import EmptyState from "../components/common/EmptyState";
 
-import {
-  shipmentService,
-} from "../services/shipmentService";
+import TrackingSearch from "../components/tracking/TrackingSearch";
+import TrackingOverview from "../components/tracking/TrackingOverview";
+import DeliveryProgress from "../components/tracking/DeliveryProgress";
+import TrackingTimeline from "../components/tracking/TrackingTimeline";
+import DeliveryEstimate from "../components/tracking/DeliveryEstimate";
+import ShipmentInformation from "../components/tracking/ShipmentInformation";
+import TrackingException from "../components/tracking/TrackingException";
+import TrackingWelcome from "../components/tracking/TrackingWelcome";
 
-import { getApiError } from "../services/api";
+import useTracking from "../hooks/useTracking";
 
 import {
-  saveRecentTracking,
+  getRecentTracking,
+  readStorage,
+  writeStorage,
 } from "../utils/storage";
 
 import {
-  formatDate,
+  normalizeTrackingNumber,
+  isValidTrackingNumber,
+} from "../utils/trackingUtils";
+
+import {
   formatDateTime,
 } from "../utils/formatters";
 
-function TrackingSearch({ initialNumber, onSearch }) {
-  const [input, setInput] =
-    useState(initialNumber);
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const value = input
-      .trim()
-      .toUpperCase();
-
-    if (value.length >= 4) {
-      onSearch(value);
-    }
-  }
-
-  return (
-    <form
-      className="tracking-form standalone-tracking-form"
-      onSubmit={handleSubmit}
-    >
-      <div className="tracking-input">
-        <Search size={20} />
-
-        <input
-          value={input}
-          onChange={(event) =>
-            setInput(event.target.value)
-          }
-          placeholder="Enter your tracking number"
-          aria-label="Enter tracking number"
-          required
-          minLength={4}
-          maxLength={60}
-        />
-      </div>
-
-      <button className="btn btn-primary">
-        Track shipment
-      </button>
-    </form>
-  );
-}
+import "../styles/tracking.css";
 
 export default function TrackingPage() {
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] =
+    useSearchParams();
 
-  const number = (
-    params.get("number") || ""
-  ).trim().toUpperCase();
+  const number =
+    normalizeTrackingNumber(
+      params.get("number")
+    );
 
-  const [result, setResult] = useState(null);
+  const [autoRefresh, setAutoRefresh] =
+    useState(
+      () =>
+        readStorage(
+          "tracking-auto-refresh",
+          false
+        ) === true
+    );
 
-  const [retryKey, setRetryKey] =
-    useState(0);
+  const [historyHidden, setHistoryHidden] =
+    useState(false);
 
-  useEffect(() => {
-    if (!number) {
+  const tracking =
+    useTracking(
+      number,
+      autoRefresh
+    );
+
+  const {
+    shipment,
+    loading,
+    refreshing,
+    error,
+    errorType,
+    lastUpdated,
+    terminal,
+    refresh,
+  } = tracking;
+
+  const recentNumbers = historyHidden
+    ? []
+    : getRecentTracking();
+
+  function handleSearch(value) {
+    const normalized =
+      normalizeTrackingNumber(value);
+
+    if (
+      !isValidTrackingNumber(normalized)
+    ) {
       return;
     }
 
-    const controller = new AbortController();
+    setHistoryHidden(false);
 
-    shipmentService
-      .track(number, controller.signal)
-      .then((shipment) => {
-        if (!controller.signal.aborted) {
-          saveRecentTracking(number);
-
-          setResult({
-            number,
-            retryKey,
-            shipment,
-            error: "",
-          });
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setResult({
-            number,
-            retryKey,
-            shipment: null,
-            error: getApiError(error),
-          });
-        }
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, [number, retryKey]);
-
-  const currentResult =
-    result?.number === number &&
-    result?.retryKey === retryKey
-      ? result
-      : null;
-
-  const loading =
-    Boolean(number) && !currentResult;
-
-  const shipment =
-    currentResult?.shipment;
-
-  function handleSearch(value) {
-    if (value === number) {
-      setRetryKey((key) => key + 1);
+    if (normalized === number) {
+      refresh();
     } else {
-      setParams({ number: value });
+      setParams({
+        number: normalized,
+      });
     }
   }
 
+  function handleAutoRefresh(event) {
+    const enabled =
+      event.target.checked;
+
+    setAutoRefresh(enabled);
+
+    writeStorage(
+      "tracking-auto-refresh",
+      enabled
+    );
+  }
+
+  function handleClearSearch() {
+    setParams({});
+  }
+
   return (
-    <div className="page-stack">
+    <div className="advanced-tracking-page page-stack">
       <PageHeader
         eyebrow="SHIPMENT VISIBILITY"
         title="Parcel Tracking"
-        description="Follow your parcel from pickup to final delivery."
+        description="Track every milestone, monitor delivery estimates and stay informed about your shipment."
+        actions={
+          <Link
+            to="/"
+            className="btn btn-secondary"
+          >
+            <ArrowLeft size={17} />
+            Dashboard
+          </Link>
+        }
       />
 
-      <section className="surface-card tracking-widget">
-        <h2>Find your shipment</h2>
-
-        <TrackingSearch
-          key={number}
-          initialNumber={number}
-          onSearch={handleSearch}
-        />
-
-        <div className="tracking-example">
-          Demo tracking number:
-
-          <button
-            className="text-link"
-            onClick={() =>
-              handleSearch("PF-DEMO-1001")
-            }
-          >
-            PF-DEMO-1001
-          </button>
-        </div>
-      </section>
+      <TrackingSearch
+        key={number}
+        initialNumber={number}
+        onSearch={handleSearch}
+        busy={loading || refreshing}
+        recentNumbers={recentNumbers}
+        onClearHistory={() =>
+          setHistoryHidden(true)
+        }
+      />
 
       {!number && (
+        <TrackingWelcome
+          onTrack={handleSearch}
+        />
+      )}
+
+      {number && !tracking.valid && (
         <section className="surface-card">
           <EmptyState
-            icon={Package}
-            title="Track any parcel"
-            description="Enter a valid ParcelFlow tracking number to see shipment information."
+            icon={CircleAlert}
+            title="Invalid tracking number"
+            description="Use a valid tracking number containing letters, numbers and hyphens."
+            action={
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleClearSearch}
+              >
+                Clear search
+              </button>
+            }
           />
         </section>
       )}
 
       {loading && (
         <section className="surface-card">
-          <LoadingState message="Locating your shipment..." />
+          <LoadingState message="Retrieving the latest shipment information..." />
         </section>
       )}
 
-      {currentResult?.error && (
-        <section className="surface-card">
-          <ErrorState
-            message={currentResult.error}
-            onRetry={() =>
-              setRetryKey((key) => key + 1)
-            }
-          />
-        </section>
-      )}
+      {error &&
+        !shipment &&
+        errorType === "not-found" && (
+          <section className="surface-card">
+            <EmptyState
+              icon={PackageSearch}
+              title="Shipment not found"
+              description={`No shipment was found for ${number}. Please check the tracking number and try again.`}
+              action={
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleClearSearch}
+                >
+                  Try another number
+                </button>
+              }
+            />
+          </section>
+        )}
+
+      {error &&
+        !shipment &&
+        errorType !== "not-found" && (
+          <section className="surface-card">
+            <ErrorState
+              message={error}
+              onRetry={refresh}
+            />
+          </section>
+        )}
 
       {shipment && (
-        <section className="surface-card tracking-result">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">
-                TRACKING NUMBER
-              </p>
+        <>
+          <div className="tracking-toolbar">
+            <div className="tracking-toolbar-time">
+              <Clock3 size={17} />
 
-              <h2>{shipment.trackingNumber}</h2>
-            </div>
-
-            <StatusBadge
-              status={shipment.status}
-            />
-          </div>
-
-          <div className="tracking-route">
-            <div>
-              <MapPin size={20} />
-
-              <span>Origin</span>
-
-              <strong>
-                {shipment.sender?.city}
-              </strong>
-            </div>
-
-            <div className="tracking-route-line">
-              <Truck size={28} />
-            </div>
-
-            <div>
-              <MapPin size={20} />
-
-              <span>Destination</span>
-
-              <strong>
-                {shipment.receiver?.city}
-              </strong>
-            </div>
-          </div>
-
-          <div className="tracking-eta">
-            <CalendarDays size={23} />
-
-            <div>
               <span>
-                {shipment.status === "Delivered"
-                  ? "Delivered on"
-                  : "Estimated delivery"}
+                Last refreshed:
+                {" "}
+                {formatDateTime(lastUpdated)}
               </span>
+            </div>
 
-              <strong>
-                {formatDate(
-                  shipment.status === "Delivered"
-                    ? shipment.actualDelivery
-                    : shipment.estimatedDelivery
-                )}
-              </strong>
+            <div className="tracking-toolbar-actions">
+              {!terminal && (
+                <label className="auto-refresh-control">
+                  <Radio
+                    size={17}
+                    className={
+                      autoRefresh
+                        ? "auto-refresh-active"
+                        : ""
+                    }
+                  />
+
+                  <span>Auto refresh</span>
+
+                  <input
+                    type="checkbox"
+                    checked={autoRefresh}
+                    onChange={
+                      handleAutoRefresh
+                    }
+                  />
+                </label>
+              )}
+
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setHistoryHidden(false);
+                  refresh();
+                }}
+                disabled={refreshing}
+              >
+                <RefreshCw
+                  size={16}
+                  className={
+                    refreshing
+                      ? "rotate-animation"
+                      : ""
+                  }
+                />
+
+                {refreshing
+                  ? "Refreshing..."
+                  : "Refresh"}
+              </button>
             </div>
           </div>
 
-          {shipment.exceptionReason && (
-            <div className="development-note">
-              Delivery exception:
-              {" "}
-              {shipment.exceptionReason}
+          {error && (
+            <div
+              className="tracking-refresh-warning"
+              role="alert"
+            >
+              <CircleAlert size={20} />
+
+              <span>
+                {error}
+                {" "}
+                Showing the last successfully
+                retrieved shipment information.
+              </span>
             </div>
           )}
 
-          <h3>Latest tracking events</h3>
+          <TrackingOverview
+            shipment={shipment}
+          />
 
-          <div className="basic-timeline">
-            {[
-              ...(shipment.trackingHistory || []),
-            ].reverse().map((event, index) => (
-              <div
-                className="timeline-event"
-                key={event._id || index}
-              >
-                <div className="timeline-dot" />
+          <TrackingException
+            shipment={shipment}
+          />
 
-                <div className="timeline-content">
-                  <strong>{event.status}</strong>
+          <DeliveryProgress
+            shipment={shipment}
+          />
 
-                  <p>{event.description}</p>
+          <div className="tracking-detail-layout">
+            <div className="tracking-history-column">
+              <TrackingTimeline
+                key={shipment.trackingNumber}
+                shipment={shipment}
+              />
+            </div>
 
-                  <span>
-                    {event.location}
-                    {" • "}
-                    {formatDateTime(event.timestamp)}
-                  </span>
-                </div>
-              </div>
-            ))}
+            <aside className="tracking-details-column">
+              <DeliveryEstimate
+                shipment={shipment}
+              />
+
+              <ShipmentInformation
+                shipment={shipment}
+              />
+            </aside>
           </div>
-        </section>
+
+          <div className="tracking-bottom-note">
+            <p>
+              ParcelFlow uses simulated shipment
+              checkpoints and sample logistics
+              data for academic demonstration.
+            </p>
+
+            <Link
+              to="/booking"
+              className="text-link"
+            >
+              Book another shipment
+            </Link>
+          </div>
+        </>
       )}
     </div>
   );

@@ -63,7 +63,7 @@ Health endpoint: http://localhost:5000/api/health
 - Phase 1: Backend and MongoDB — completed
 - Phase 2: Frontend and dashboard — completed
 - Phase 3: Shipment booking — completed
-- Phase 4: Advanced parcel tracking — upcoming
+- Phase 4: Advanced parcel tracking — completed
 - Phase 5: Delivery operations — upcoming
 - Phase 6: AI shipping insights — upcoming
 - Phase 7: Final testing and submission — upcoming
@@ -178,3 +178,53 @@ using browser localStorage.
 
 Personal contact information and full addresses
 are excluded from persistent browser drafts.
+
+## Advanced Parcel Tracking
+
+ParcelFlow provides an interactive shipment
+tracking interface connected to MongoDB.
+
+### Tracking Features
+
+- Tracking number search
+- Shareable tracking links
+- Copy tracking number
+- Shipment status overview
+- Origin and destination information
+- Latest recorded shipment location
+- Six-stage delivery progress visualization
+- Completed and pending delivery checkpoints
+- Chronological tracking history
+- Original and revised delivery estimates
+- Actual delivery date
+- Delivery exception monitoring
+- Cancelled shipment handling
+- Manual and automatic status refreshing
+- Recent tracking searches using localStorage
+
+### Shipment Lifecycle
+
+Booked
+→ Picked Up
+→ Sorting
+→ In Transit
+→ Out for Delivery
+→ Delivered
+
+Delayed shipments may resume from their
+previous normal delivery stage.
+
+Cancelled and delivered shipments are
+treated as terminal states.
+
+### Tracking Demonstration
+
+The tracking page uses simulated logistics
+checkpoints stored persistently in MongoDB.
+
+Milestone progress represents the shipment's
+delivery stage, not physical distance or
+real-time GPS location.
+
+Public tracking responses exclude complete
+sender and receiver contact information.
