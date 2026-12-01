@@ -59,14 +59,14 @@ Health endpoint: http://localhost:5000/api/health
 
 ## Project Status
 
-- Phase 0: Project initialization — completed
+- Phase 0: Environment preparation — completed
 - Phase 1: Backend and MongoDB — completed
-- Phase 2: Frontend foundation and dashboard — completed
-- Phase 3: Shipment booking — upcoming
-- Phase 4: Parcel tracking — upcoming
+- Phase 2: Frontend and dashboard — completed
+- Phase 3: Shipment booking — completed
+- Phase 4: Advanced parcel tracking — upcoming
 - Phase 5: Delivery operations — upcoming
 - Phase 6: AI shipping insights — upcoming
-- Phase 7: Testing and submission — upcoming
+- Phase 7: Final testing and submission — upcoming
 
 ## Demonstration Notice
 
@@ -126,3 +126,55 @@ Navigate to the client directory and run:
 
 npm run lint
 npm run build
+
+## Shipment Booking Module
+
+ParcelFlow provides a three-step shipment booking workflow.
+
+### Step 1 — Addresses
+
+- Sender and receiver details
+- Saved address selection
+- Indian state and PIN code validation
+- Pickup and destination information
+
+### Step 2 — Parcel Configuration
+
+- Parcel type and size selection
+- Actual weight and dimensions
+- Volumetric weight calculation
+- Standard, Express and Priority delivery
+- Dynamic backend shipping estimates
+- Special delivery instructions
+
+### Step 3 — Review and Confirmation
+
+- Complete shipment review
+- Final server-calculated charges
+- Unique tracking number generation
+- MongoDB shipment persistence
+- Booking confirmation
+- Direct parcel tracking
+
+### Pricing Model
+
+The sample pricing engine considers:
+
+- Shipping zone
+- Chargeable weight
+- Parcel size
+- Fragile handling
+- Delivery service multiplier
+
+Chargeable weight is the greater of actual
+weight and volumetric weight.
+
+Volumetric weight = Length × Width × Height / 5000
+
+### Draft Persistence
+
+Non-sensitive parcel preferences are saved
+using browser localStorage.
+
+Personal contact information and full addresses
+are excluded from persistent browser drafts.

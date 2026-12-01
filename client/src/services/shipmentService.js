@@ -2,10 +2,13 @@ import api from "./api";
 
 export const shipmentService = {
   async getAll(params = {}, signal) {
-    const response = await api.get("/shipments", {
-      params,
-      signal,
-    });
+    const response = await api.get(
+      "/shipments",
+      {
+        params,
+        signal,
+      }
+    );
 
     return response.data;
   },
@@ -31,10 +34,11 @@ export const shipmentService = {
     return response.data.data;
   },
 
-  async estimate(payload) {
+  async estimate(payload, signal) {
     const response = await api.post(
       "/shipments/estimate",
-      payload
+      payload,
+      { signal }
     );
 
     return response.data.data;
