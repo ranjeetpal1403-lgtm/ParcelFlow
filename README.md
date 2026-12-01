@@ -59,15 +59,70 @@ Health endpoint: http://localhost:5000/api/health
 
 ## Project Status
 
-- Phase 0: Project initialization
-- Phase 1: Backend and database implementation
-- Phase 2: Frontend foundation and dashboard — upcoming
+- Phase 0: Project initialization — completed
+- Phase 1: Backend and MongoDB — completed
+- Phase 2: Frontend foundation and dashboard — completed
 - Phase 3: Shipment booking — upcoming
-- Phase 4: Parcel tracking interface — upcoming
-- Phase 5: Delivery operations interface — upcoming
+- Phase 4: Parcel tracking — upcoming
+- Phase 5: Delivery operations — upcoming
 - Phase 6: AI shipping insights — upcoming
-- Phase 7: Final testing and submission — upcoming
+- Phase 7: Testing and submission — upcoming
 
 ## Demonstration Notice
 
 ParcelFlow uses simulated delivery checkpoints, sample shipping rates and fictional demonstration data. It does not integrate with commercial courier services or provide live GPS tracking. The current backend is intended for a local academic demonstration.
+
+## Frontend Technology
+
+- React.js
+- Vite
+- React Router
+- Tailwind CSS
+- Lucide React
+- Recharts
+- Axios
+- React Hot Toast
+
+## Local Frontend Setup
+
+1. Start MongoDB.
+2. Start the backend from the server directory
+   using npm run dev.
+3. Open a separate terminal.
+4. Navigate to the client directory.
+5. Run npm install.
+6. Copy .env.example to .env.
+7. Run npm run dev.
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:5000
+
+## Frontend Features
+
+- Responsive application layout
+- Collapsible sidebar navigation
+- Live shipment statistics
+- Shipment activity charts
+- Delivery status distribution
+- Quick parcel tracking
+- Recent tracking searches
+- Shipping services
+- Service-area information
+- Delivery exception notices
+- Backend connection monitoring
+- Loading and error handling
+
+## Available Demo Tracking Numbers
+
+- PF-DEMO-1001: Delivered
+- PF-DEMO-1002: Delayed
+- PF-DEMO-1004: In Transit
+- PF-DEMO-1008: Booked
+
+## Frontend Build
+
+Navigate to the client directory and run:
+
+npm run lint
+npm run build
