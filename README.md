@@ -1,10 +1,8 @@
 # ParcelFlow
 
-## Intelligent Courier & Parcel Tracking Management System
+### Intelligent Courier & Parcel Tracking Management System
 
-A full-stack MERN application for managing courier
-shipments, parcel bookings, delivery tracking,
-delivery operations and rule-based logistics insights.
+ParcelFlow is a full-stack MERN application designed to simplify courier shipment booking, parcel tracking, delivery operations and data-driven logistics management.
 
 ## Academic Project
 
@@ -22,17 +20,54 @@ delivery operations and rule-based logistics insights.
 4. Delivery Operations
 5. AI Shipping Insights
 
-## Key Features
+## Features
 
-- Shipment booking and management
-- Dynamic shipping charge calculation
+- Dynamic shipping charge estimation
 - Unique tracking number generation
-- Shipment tracking timeline
-- Address book management
-- Delivery exception monitoring
-- Rule-based logistics analytics
-- Responsive user interface
+- Persistent shipment management
+- Simulated parcel tracking lifecycle
+- Delivery exception management
+- Delivery instructions
+- Saved address book
+- Shipment searching and filtering
+- Dashboard analytics
+- Rule-based logistics intelligence (planned)
 
-## Development Status
+## Backend Technology
 
-Under development.
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- Express Validator
+- Helmet
+- CORS
+
+## Local Backend Setup
+
+1. Install Node.js and MongoDB Community Server.
+2. Start the MongoDB service.
+3. Navigate to the server directory.
+4. Run `npm install`.
+5. Copy `.env.example` to `.env`.
+6. Run `npm run seed` to create sample shipment data.
+7. Run `npm run dev` to start the backend.
+
+Default server URL: http://localhost:5000
+
+Health endpoint: http://localhost:5000/api/health
+
+## Project Status
+
+- Phase 0: Project initialization
+- Phase 1: Backend and database implementation
+- Phase 2: Frontend foundation and dashboard — upcoming
+- Phase 3: Shipment booking — upcoming
+- Phase 4: Parcel tracking interface — upcoming
+- Phase 5: Delivery operations interface — upcoming
+- Phase 6: AI shipping insights — upcoming
+- Phase 7: Final testing and submission — upcoming
+
+## Demonstration Notice
+
+ParcelFlow uses simulated delivery checkpoints, sample shipping rates and fictional demonstration data. It does not integrate with commercial courier services or provide live GPS tracking. The current backend is intended for a local academic demonstration.
