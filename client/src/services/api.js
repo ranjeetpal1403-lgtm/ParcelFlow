@@ -1,5 +1,8 @@
 import axios from "axios";
-
+import {
+  getDemoToken,
+  lockWorkspace,
+} from "../utils/demoAccess";
 const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_URL ||
@@ -11,7 +14,37 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+api.interceptors.request.use(
+  (config) => {
+    const token = getDemoToken();
 
+    if (token) {
+      config.headers.Authorization =
+        `Bearer ${token}`;
+    }
+
+    return config;
+  }
+);
+
+api.interceptors.response.use(
+  (response) => response,
+
+  (error) => {
+    const verificationRequest =
+      String(error.config?.url || "")
+        .includes("/access/verify");
+
+    if (
+      error.response?.status === 401 &&
+      !verificationRequest
+    ) {
+      lockWorkspace();
+    }
+
+    return Promise.reject(error);
+  }
+);
 export function getApiError(
   error,
   fallback = "Something went wrong. Please try again."

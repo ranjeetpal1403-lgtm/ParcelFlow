@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-
+import DemoAccessGate from "./components/security/DemoAccessGate";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "./App";
@@ -12,7 +12,9 @@ createRoot(
 ).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <DemoAccessGate>
+        <App />
+      </DemoAccessGate>
     </BrowserRouter>
   </StrictMode>
 );

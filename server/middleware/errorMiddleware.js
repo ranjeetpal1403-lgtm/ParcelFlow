@@ -1,76 +1,116 @@
-const AppError = require("../utils/AppError");
+const AppError = require(
+  "../utils/AppError"
+);
 
-const notFound = (req, res, next) => {
+function notFound(req, res, next) {
   next(
     new AppError(
-      `API route not found: ${req.method} ${req.originalUrl}`,
+      `API route not found: ${req.method} ${req.path}`,
       404
     )
   );
-};
+}
 
-const errorHandler = (err, req, res, next) => {
+function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
   }
 
   let statusCode =
-    err.statusCode ||
-    err.status ||
-    500;
+    Number(
+      err.statusCode ||
+      err.status ||
+      500
+    );
 
   let message =
     err.message ||
-    "Internal server error";
+    "An unexpected error occurred.";
 
-  if (err.name === "ValidationError") {
-    statusCode = 400;
-
-    message = Object.values(err.errors)
-      .map((error) => error.message)
-      .join(", ");
-  }
+  let errors = err.errors;
 
   if (err.name === "CastError") {
     statusCode = 400;
-    message = "Invalid resource identifier";
+    message = "Invalid resource identifier.";
+  }
+
+  if (err.name === "ValidationError") {
+    statusCode = 400;
+    message = "Validation failed.";
+
+    errors = Object.values(
+      err.errors || {}
+    ).map((item) => ({
+      field: item.path,
+      message: item.message,
+    }));
   }
 
   if (err.code === 11000) {
     statusCode = 409;
-    message = "A record with this identifier already exists";
+    message =
+      "A record with the same unique value already exists.";
   }
 
   if (err.name === "VersionError") {
     statusCode = 409;
     message =
-      "This shipment was updated by another request. Refresh and try again.";
+      "The record has changed. Refresh and try again.";
+  }
+
+  if (err.type === "entity.too.large") {
+    statusCode = 413;
+    message = "Request payload is too large.";
   }
 
   if (err.type === "entity.parse.failed") {
     statusCode = 400;
-    message = "Invalid JSON request body";
+    message = "Invalid JSON request body.";
   }
 
+  if (
+    !Number.isInteger(statusCode) ||
+    statusCode < 400 ||
+    statusCode > 599
+  ) {
+    statusCode = 500;
+  }
+
+  const production =
+    process.env.NODE_ENV === "production";
+
   if (statusCode >= 500) {
-    console.error(err);
+    console.error(
+      "Server request failed:",
+      err.name,
+      statusCode
+    );
   }
 
   const response = {
     success: false,
+
     message:
-      statusCode >= 500 &&
-      process.env.NODE_ENV === "production"
-        ? "Internal server error"
+      production && statusCode >= 500
+        ? "An internal server error occurred."
         : message,
   };
 
-  if (process.env.NODE_ENV === "development") {
+  if (
+    errors &&
+    statusCode < 500
+  ) {
+    response.errors = errors;
+  }
+
+  if (!production) {
     response.stack = err.stack;
   }
 
-  res.status(statusCode).json(response);
-};
+  return res
+    .status(statusCode)
+    .json(response);
+}
 
 module.exports = {
   notFound,

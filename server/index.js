@@ -8,23 +8,104 @@ const app = require("./app");
 
 const Shipment = require("./models/Shipment");
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(
+  process.env.PORT || 5000
+);
+
+const HOST =
+  process.env.HOST ||
+  (
+    process.env.NODE_ENV === "production"
+      ? "0.0.0.0"
+      : "127.0.0.1"
+  );
 
 let server;
+let shuttingDown = false;
+
+function validateEnvironment() {
+  if (!process.env.MONGODB_URI) {
+    throw new Error(
+      "MONGODB_URI is required."
+    );
+  }
+
+  if (
+    process.env.NODE_ENV === "production" ||
+    process.env.DEMO_ACCESS_ENABLED === "true"
+  ) {
+    if (
+      !process.env.DEMO_ACCESS_KEY ||
+      process.env.DEMO_ACCESS_KEY.length < 24
+    ) {
+      throw new Error(
+        "DEMO_ACCESS_KEY must contain at least 24 characters."
+      );
+    }
+  }
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.env.CLIENT_URL
+  ) {
+    throw new Error(
+      "CLIENT_URL is required in production."
+    );
+  }
+
+  if (
+    !Number.isInteger(PORT) ||
+    PORT < 1 ||
+    PORT > 65535
+  ) {
+    throw new Error("Invalid server port.");
+  }
+}
 
 async function startServer() {
   try {
+    validateEnvironment();
+
     await connectDB();
 
     await Shipment.init();
 
-    server = app.listen(PORT, () => {
-      console.log("-----------------------------------------");
-      console.log("ParcelFlow backend started successfully");
-      console.log(`Server: http://localhost:${PORT}`);
-      console.log(`API: http://localhost:${PORT}/api`);
-      console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
-      console.log("-----------------------------------------");
+    server = app.listen(
+      PORT,
+      HOST,
+      () => {
+        console.log(
+          "-----------------------------------------"
+        );
+
+        console.log(
+          "ParcelFlow backend started successfully"
+        );
+
+        console.log(
+          `Server: http://${HOST}:${PORT}`
+        );
+
+        console.log(
+          `Environment: ${
+            process.env.NODE_ENV ||
+            "development"
+          }`
+        );
+
+        console.log(
+          "-----------------------------------------"
+        );
+      }
+    );
+
+    server.on("error", (error) => {
+      console.error(
+        "HTTP server error:",
+        error.message
+      );
+
+      process.exit(1);
     });
   } catch (error) {
     console.error(
@@ -37,29 +118,51 @@ async function startServer() {
 }
 
 async function shutdown(signal) {
-  console.log(`\n${signal} received. Shutting down...`);
+  if (shuttingDown) {
+    return;
+  }
+
+  shuttingDown = true;
+
+  console.log(
+    `${signal} received. Shutting down...`
+  );
+
+  const timeout = setTimeout(() => {
+    process.exit(1);
+  }, 10000);
+
+  timeout.unref();
 
   try {
     if (server) {
-      await new Promise((resolve, reject) => {
-        server.close((error) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve();
-          }
-        });
-      });
+      await new Promise(
+        (resolve, reject) => {
+          server.close((error) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve();
+            }
+          });
+        }
+      );
     }
 
     await mongoose.connection.close();
 
-    console.log("MongoDB connection closed.");
-    console.log("Server stopped successfully.");
+    clearTimeout(timeout);
+
+    console.log(
+      "MongoDB connection closed."
+    );
 
     process.exit(0);
   } catch (error) {
-    console.error("Shutdown error:", error.message);
+    console.error(
+      "Shutdown failed:",
+      error.message
+    );
 
     process.exit(1);
   }

@@ -4,11 +4,12 @@
   "description": "ParcelFlow courier and logistics management backend",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:analytics && npm run test:integration",
     "start": "node index.js",
     "dev": "nodemon index.js",
     "seed": "node scripts/seed.js",
-    "test:analytics": "node --test tests/shippingAnalytics.test.js"
+    "test:analytics": "node --test tests/shippingAnalytics.test.js",
+    "test:integration": "node --test tests/integration.test.js"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +19,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "mongoose": "^8.24.11",
@@ -25,5 +27,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

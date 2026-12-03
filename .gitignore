@@ -13,6 +13,7 @@ build/
 # Logs
 *.log
 logs/
+npm-debug.log*
 
 # Test coverage
 coverage/
@@ -24,7 +25,11 @@ Thumbs.db
 # Editor files
 .vscode/
 .idea/
+.vercel/
 
 # Temporary files
 *.tmp
 *.temp
+
+backups/
+*.dump
