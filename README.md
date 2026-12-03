@@ -290,3 +290,85 @@ simulated for academic demonstration.
 
 The application does not provide live GPS
 tracking or commercial courier integration.
+
+## AI Shipping Insights
+
+ParcelFlow includes an explainable logistics
+intelligence module that analyses historical
+shipment records stored in MongoDB.
+
+### Core Analytics
+
+1. Frequently used shipping routes
+2. Preferred delivery options
+3. Shipment volume patterns
+4. Delivery status trends
+5. Estimated delivery time patterns
+
+### Intelligence Features
+
+- Rule-based operational recommendations
+- Recurring route delay detection
+- Customer delivery service preferences
+- Booking activity analysis
+- Overdue shipment identification
+- Historical delay analysis
+- On-time delivery performance
+- Original versus actual delivery duration
+- Date range filtering
+- CSV analytics export
+- Responsive data visualisations
+
+### Intelligence Architecture
+
+MongoDB shipment records
+        |
+Backend statistical analytics
+        |
+Rule-based recommendation engine
+        |
+Express REST API
+        |
+React and Recharts dashboard
+
+### Analytics API
+
+GET /api/shipping-insights?range=all
+
+Supported date ranges:
+
+- 7
+- 30
+- 90
+- 365
+- all
+
+Date ranges select shipments based on
+booking dates in Asia/Kolkata timezone.
+
+### Intelligence Methodology
+
+The intelligence module uses deterministic
+analytical rules and historical statistics.
+
+It does not require an external AI API
+or a trained machine-learning model.
+
+Recommendations describe observed patterns
+rather than guaranteed future outcomes.
+
+On-time delivery is calculated against
+the original estimated delivery timestamp.
+
+Historical delay metrics retain delay
+events even after successful recovery.
+
+### Automated Analytics Tests
+
+Navigate to the server directory:
+
+npm run test:analytics
+
+The tests verify statistical calculations,
+date filtering, exception classification,
+empty data handling and recommendation rules.
