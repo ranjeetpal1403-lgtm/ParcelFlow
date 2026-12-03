@@ -36,10 +36,10 @@ function validateEnvironment() {
   ) {
     if (
       !process.env.DEMO_ACCESS_KEY ||
-      process.env.DEMO_ACCESS_KEY.length < 24
+      process.env.DEMO_ACCESS_KEY.length < 12
     ) {
       throw new Error(
-        "DEMO_ACCESS_KEY must contain at least 24 characters."
+      "DEMO_ACCESS_KEY must contain at least 12 characters."
       );
     }
   }
