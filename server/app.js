@@ -23,7 +23,7 @@ const {
 } = require("./middleware/errorMiddleware");
 
 const constants = require("./utils/constants");
-
+const shippingInsightsRoutes = require("./routes/shippingInsightsRoutes");
 const app = express();
 
 app.disable("x-powered-by");
@@ -127,6 +127,7 @@ app.use(
   "/api/addresses",
   addressRoutes
 );
+app.use("/api/shipping-insights", shippingInsightsRoutes);
 
 app.use(
   "/api/dashboard",

@@ -3,58 +3,28 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 
 const connectDB = require("./config/db");
+
 const app = require("./app");
 
 const Shipment = require("./models/Shipment");
 
-const PORT = Number(
-  process.env.PORT || 5000
-);
+const PORT = process.env.PORT || 5000;
 
 let server;
 
-const startServer = async () => {
+async function startServer() {
   try {
     await connectDB();
 
-    // Ensure the tracking-number index exists.
     await Shipment.init();
 
-    server = app.listen(
-      PORT,
-      "127.0.0.1",
-      () => {
-        console.log("");
-        console.log(
-          "========================================="
-        );
-        console.log("ParcelFlow Backend");
-        console.log(
-          "========================================="
-        );
-        console.log(
-          `Server: http://localhost:${PORT}`
-        );
-        console.log(
-          `Health: http://localhost:${PORT}/api/health`
-        );
-        console.log(
-          `Environment: ${process.env.NODE_ENV}`
-        );
-        console.log(
-          "========================================="
-        );
-      }
-    );
-
-    server.on("error", async (error) => {
-      console.error(
-        "Server error:",
-        error.message
-      );
-
-      await mongoose.disconnect();
-      process.exit(1);
+    server = app.listen(PORT, () => {
+      console.log("-----------------------------------------");
+      console.log("ParcelFlow backend started successfully");
+      console.log(`Server: http://localhost:${PORT}`);
+      console.log(`API: http://localhost:${PORT}/api`);
+      console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+      console.log("-----------------------------------------");
     });
   } catch (error) {
     console.error(
@@ -62,26 +32,45 @@ const startServer = async () => {
       error.message
     );
 
-    await mongoose.disconnect().catch(() => {});
     process.exit(1);
   }
-};
+}
 
-const shutdown = async () => {
-  console.log("\nShutting down ParcelFlow...");
+async function shutdown(signal) {
+  console.log(`\n${signal} received. Shutting down...`);
 
-  if (server) {
-    server.close(async () => {
-      await mongoose.disconnect();
-      process.exit(0);
-    });
-  } else {
-    await mongoose.disconnect();
+  try {
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve();
+          }
+        });
+      });
+    }
+
+    await mongoose.connection.close();
+
+    console.log("MongoDB connection closed.");
+    console.log("Server stopped successfully.");
+
     process.exit(0);
-  }
-};
+  } catch (error) {
+    console.error("Shutdown error:", error.message);
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+    process.exit(1);
+  }
+}
+
+process.on("SIGINT", () => {
+  shutdown("SIGINT");
+});
+
+process.on("SIGTERM", () => {
+  shutdown("SIGTERM");
+});
 
 startServer();
