@@ -64,7 +64,7 @@ Health endpoint: http://localhost:5000/api/health
 - Phase 2: Frontend and dashboard — completed
 - Phase 3: Shipment booking — completed
 - Phase 4: Advanced parcel tracking — completed
-- Phase 5: Delivery operations — upcoming
+- Phase 5: Delivery operations — completed
 - Phase 6: AI shipping insights — upcoming
 - Phase 7: Final testing and submission — upcoming
 
@@ -228,3 +228,65 @@ real-time GPS location.
 
 Public tracking responses exclude complete
 sender and receiver contact information.
+
+## Delivery Operations
+
+ParcelFlow provides an operational workspace
+for managing the complete shipment lifecycle.
+
+### Shipment Management
+
+- Search shipments by tracking number,
+  customer information or route
+- Filter shipments by status and service
+- Sort shipments by booking date or charge
+- Paginated shipment directory
+- Complete sender and receiver information
+- Parcel configuration and pricing details
+- Direct parcel tracking links
+
+### Delivery Workflow
+
+- Update shipment status
+- Record pickup and sorting checkpoints
+- Simulate transportation and final delivery
+- Record delivery delays and exception reasons
+- Revise estimated delivery dates
+- Resolve delivery exceptions
+- Cancel eligible shipments
+- Update delivery instructions
+
+Status transitions are validated by the backend.
+
+### Address Book
+
+- Create reusable addresses
+- Search saved addresses
+- Edit customer contact information
+- Delete saved addresses
+- Set a default saved address
+- Reuse addresses during shipment booking
+
+### Delivery Exceptions
+
+Delayed and overdue shipments are identified
+and presented in a dedicated management view.
+
+Historical tracking events remain available
+after resolving an active delivery exception.
+
+### Persistence
+
+Shipment updates, tracking events and saved
+addresses are stored in MongoDB.
+
+Non-sensitive interface preferences are stored
+using browser localStorage.
+
+### Demonstration Scope
+
+Delivery events and shipping charges are
+simulated for academic demonstration.
+
+The application does not provide live GPS
+tracking or commercial courier integration.

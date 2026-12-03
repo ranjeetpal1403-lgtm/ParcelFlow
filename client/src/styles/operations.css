@@ -1,0 +1,964 @@
+
+/* ========================================
+   PARCELFLOW — DELIVERY OPERATIONS
+======================================== */
+
+/* 1. Shared operations layout */
+
+.operations-page {
+  --operations-border: #e2e8f0;
+  --operations-muted: #64748b;
+}
+
+.operations-updated {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.operations-section-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.operations-section-toolbar h2 {
+  color: #172033;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+.operations-section-toolbar p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+
+.operations-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 2. Operations tabs */
+
+.operations-tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #ffffff;
+  overflow-x: auto;
+}
+
+.operations-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 16px;
+  min-height: 43px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #64748b;
+  background: transparent;
+  font-weight: 650;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: 0.18s ease;
+}
+
+.operations-tab:hover {
+  color: #2563eb;
+  background: #f8fafc;
+}
+
+.operations-tab-active {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #dbeafe;
+}
+
+.operations-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* 3. Shipment directory */
+
+.operations-directory {
+  padding: 0;
+  overflow: hidden;
+}
+
+.operations-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 23px;
+}
+
+.operations-filter-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.operations-filter-heading h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.operations-filter-heading p {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 5px;
+}
+
+.operations-filter-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 2fr)
+    repeat(3, minmax(110px, 1fr));
+  gap: 11px;
+}
+
+.operations-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  min-width: 0;
+  min-height: 43px;
+  background: #f8fafc;
+  border: 1px solid #dce4ee;
+  border-radius: 9px;
+  color: #94a3b8;
+}
+
+.operations-search > svg {
+  flex-shrink: 0;
+}
+
+.operations-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0;
+  color: #172033;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.operations-search input:focus-visible {
+  outline: none;
+}
+
+.operations-search:focus-within {
+  border-color: #60a5fa;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.operations-search input::placeholder {
+  color: #94a3b8;
+}
+
+.operations-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px;
+  border: 1px solid #dce4ee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+  appearance: auto;
+}
+
+.operations-select:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.operations-sort {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.operations-sort > svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+/* 4. Shipment table */
+
+.operations-table {
+  min-width: 860px;
+}
+
+.operations-table td {
+  padding: 16px;
+}
+
+.operations-id-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.operations-id-cell > div,
+.operations-customer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.operations-id-cell strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.operations-customer-cell strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: #334155;
+}
+
+.operations-id-cell small,
+.operations-customer-cell small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.operations-status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.overdue-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b45309;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.operations-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.manage-button {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+/* 5. Pagination */
+
+.operations-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 23px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-size-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.page-size-control .operations-select {
+  width: 62px;
+  min-height: 34px;
+  padding: 5px 7px;
+}
+
+.pagination-page {
+  color: #334155;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pagination-button {
+  border: 1px solid #e2e8f0;
+  height: 33px;
+  width: 33px;
+}
+
+/* 6. Shipment details */
+
+.operations-details-view {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.operations-detail-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.operations-detail-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 27px;
+}
+
+.operations-detail-hero h2 {
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.operations-detail-hero p:not(.eyebrow) {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.operations-detail-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+.operations-detail-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(280px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.operations-detail-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 20px;
+}
+
+.operations-contact-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.operation-contact-card {
+  padding: 17px;
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.operation-contact-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #172033;
+  margin-bottom: 8px;
+}
+
+.operation-contact-card p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* 7. Operational forms */
+
+.operation-form-card,
+.operation-form,
+.operation-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  min-width: 0;
+}
+
+.operation-form-fields {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.operation-form > .btn {
+  align-self: flex-start;
+}
+
+.operation-delay-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.operation-terminal-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.operation-terminal-note > svg {
+  flex-shrink: 0;
+}
+
+.operation-terminal-note strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.operation-terminal-note p {
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+
+.operations-danger-button {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.operations-danger-button:hover {
+  background: #b91c1c;
+}
+
+/* 8. Address book */
+
+.operations-address-book {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.address-search-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px;
+}
+
+.address-search-panel .operations-search {
+  width: 100%;
+  max-width: 500px;
+}
+
+.address-search-panel > span {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.saved-address-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.saved-address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+
+.saved-address-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.saved-address-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.address-type-label {
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+.default-address-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #047857;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.saved-address-card h3 {
+  font-size: 17px;
+  font-weight: 750;
+  color: #172033;
+}
+
+.saved-address-name {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 5px;
+}
+
+.saved-address-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-address-contact > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.saved-address-contact svg,
+.saved-address-location svg {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.saved-address-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 9px;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.8;
+}
+
+.saved-address-location > div {
+  min-width: 0;
+}
+
+.saved-address-instructions {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.saved-address-instructions strong {
+  color: #334155;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.saved-address-instructions p {
+  margin-top: 5px;
+}
+
+.saved-address-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 15px;
+  margin-top: auto;
+}
+
+.saved-address-actions .btn {
+  min-height: 35px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.address-delete-button {
+  margin-left: auto;
+  color: #94a3b8;
+}
+
+.address-delete-button:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* 9. Address editor */
+
+.address-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 26px;
+}
+
+.address-default-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  border-radius: 9px;
+  color: #1d4ed8;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.address-default-control input {
+  accent-color: #2563eb;
+  width: 17px;
+  height: 17px;
+}
+
+.address-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 17px;
+}
+
+/* 10. Exception management */
+
+.operations-exceptions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exception-stat-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.exception-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.exception-stat-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.exception-stat-card span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.exception-stat-card strong {
+  font-size: 28px;
+  font-weight: 750;
+  color: #172033;
+}
+
+.exception-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.exception-management-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 22px;
+  border-left: 3px solid #f59e0b;
+}
+
+.exception-management-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.exception-management-main > div:last-child {
+  min-width: 0;
+}
+
+.exception-management-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.exception-management-title h3 {
+  font-size: 14px;
+  font-weight: 750;
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+.exception-management-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 11px;
+  margin-top: 9px;
+}
+
+.exception-management-main p {
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.exception-management-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 170px;
+}
+
+.exception-management-dates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exception-management-dates span {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.exception-management-dates strong {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 11. Responsive operations layout */
+
+@media (max-width: 1350px) {
+  .operations-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-address-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .operations-filter-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .operations-filter-grid > .operations-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1100px) {
+  .operations-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .operations-contact-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .operations-section-toolbar,
+  .operations-detail-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .operations-toolbar-actions {
+    width: 100%;
+  }
+
+  .operations-toolbar-actions > .btn {
+    flex: 1;
+  }
+
+  .operations-tab {
+    padding: 11px;
+    font-size: 11px;
+  }
+
+  .operations-filters {
+    padding: 17px;
+  }
+
+  .operations-filter-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .operations-sort {
+    grid-column: 1 / -1;
+  }
+
+  .operations-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 15px;
+  }
+
+  .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .saved-address-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .address-search-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .address-search-panel .operations-search {
+    max-width: none;
+  }
+
+  .exception-management-card {
+    flex-direction: column;
+  }
+
+  .exception-management-dates {
+    width: 100%;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 15px;
+  }
+
+  .exception-management-dates > .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .operations-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .operations-detail-toolbar > .btn {
+    flex: 1;
+    padding-inline: 10px;
+  }
+
+  .operations-detail-hero {
+    padding: 19px;
+  }
+
+  .operations-detail-hero-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .address-editor {
+    padding: 18px;
+  }
+
+  .address-editor-actions > .btn {
+    flex: 1;
+  }
+
+  .exception-stat-grid {
+    gap: 10px;
+  }
+
+  .exception-stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .exception-stat-card span {
+    font-size: 10px;
+  }
+
+  .operations-search input {
+    font-size: 16px;
+  }
+
+  .exception-management-main {
+    gap: 10px;
+  }
+
+  .exception-management-main > .section-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .exception-management-title h3 {
+    font-size: 12px;
+  }
+}
